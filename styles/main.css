@@ -1,0 +1,295 @@
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #0a0a0a;
+  color: #c8c8c8;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 18px;
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+#game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Atmospheric Text Display --- */
+
+#text-stream {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.frag-wrapper {
+  pointer-events: none;
+}
+
+.frag {
+  opacity: 1;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.frag-tail {
+  position: absolute;
+  width: 60px;
+  height: 6px;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.35), transparent);
+  filter: blur(4px);
+  transform-origin: 0% 50%;
+  pointer-events: none;
+}
+
+.frag-narrative {
+  color: #e0e0e0;
+}
+
+.frag-system {
+  color: #888;
+  font-style: italic;
+}
+
+.frag-discovery {
+  color: #e8be6a;
+}
+
+.frag-action {
+  color: #999;
+  font-style: italic;
+}
+
+.frag-instruction {
+  color: #e0e0e0;
+  font-weight: bold;
+  font-style: italic;
+}
+
+.focus-glow {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 40%, transparent 70%);
+  filter: blur(15px);
+  opacity: 0;
+  z-index: 0;
+}
+
+/* --- Pause Overlay --- */
+
+#pause-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+#pause-content {
+  text-align: center;
+  max-width: 400px;
+  padding: 2rem;
+}
+
+.pause-label {
+  font-size: 1.4rem;
+  letter-spacing: 0.3em;
+  color: #666;
+  margin-bottom: 2rem;
+}
+
+#pause-summary {
+  color: #888;
+  margin-bottom: 2rem;
+  text-align: left;
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+/* --- Command Builder --- */
+
+#command-builder {
+  position: absolute;
+  inset: 0;
+  background: #0a0a0a;
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  padding: 2rem 1.5rem;
+}
+
+#command-builder-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+#command-queue-display {
+  margin-bottom: 1.5rem;
+  min-height: 2em;
+  color: #888;
+  font-size: 0.9rem;
+  border-bottom: 1px solid #222;
+  padding-bottom: 1rem;
+}
+
+.queued-command {
+  margin-bottom: 0.3em;
+  color: #999;
+}
+
+#command-steps {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.8rem;
+}
+
+#command-actions {
+  padding-top: 1rem;
+  border-top: 1px solid #222;
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+/* --- Buttons --- */
+
+button {
+  background: #1a1a1a;
+  color: #c8c8c8;
+  border: 1px solid #333;
+  padding: 0.8rem 1.6rem;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  border-radius: 3px;
+  min-width: 44px;
+  min-height: 44px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+button:active {
+  background: #2a2a2a;
+  border-color: #555;
+}
+
+button.verb-btn {
+  font-size: 1.1rem;
+  padding: 1rem 2rem;
+}
+
+button.option-btn {
+  padding: 0.7rem 1.4rem;
+}
+
+/* --- Movement Indicator --- */
+
+#movement-indicator {
+  position: absolute;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 5;
+  opacity: 1;
+  pointer-events: none;
+  text-align: center;
+}
+
+#current-action {
+  font-size: 0.8rem;
+  color: #999;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.3rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#current-action:hover {
+  color: #ccc;
+}
+
+/* --- Queue Modal --- */
+
+#queue-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 15;
+}
+
+#queue-modal-content {
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 4px;
+  padding: 1.5rem 2rem;
+  min-width: 250px;
+  max-width: 400px;
+  text-align: left;
+}
+
+.queue-modal-title {
+  font-size: 0.8rem;
+  color: #555;
+  letter-spacing: 0.2em;
+  margin-bottom: 1.2rem;
+}
+
+.queue-item {
+  padding: 0.4rem 0.6rem;
+  margin-bottom: 0.3rem;
+  color: #777;
+  font-size: 0.95rem;
+  border-radius: 2px;
+}
+
+.queue-current {
+  color: #c8c8c8;
+  background: #1a1a1a;
+  border-left: 2px solid #888;
+  padding-left: calc(0.6rem - 2px);
+}
+
+.queue-standing {
+  color: #555;
+}
+
+.queue-standing-label {
+  font-size: 0.75rem;
+  color: #444;
+  margin-top: 1rem;
+  margin-bottom: 0.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.queue-empty {
+  color: #444;
+  font-style: italic;
+}
+
+#queue-modal-close {
+  margin-top: 1.2rem;
+  width: 100%;
+}
+
+/* --- Utility --- */
+
+.hidden {
+  display: none !important;
+}
