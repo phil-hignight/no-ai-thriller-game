@@ -19,10 +19,11 @@ const T = UI.TEXT_STREAM;
  * @returns {{ x: number, y: number }}
  */
 export function findPosition(textW, textH, contW, contH, intensity, direction, activeRects) {
-  const maxX = contW - textW - 20;
-  const maxY = contH - textH - 20;
-  const minX = 20;
-  const minY = 20;
+  const margin = T.PADDING;
+  const maxX = contW - textW - margin;
+  const maxY = contH - textH - margin;
+  const minX = margin;
+  const minY = margin;
 
   const exclLeft = contW - T.EXCLUDE_RIGHT;
   const exclTop = contH - T.EXCLUDE_BOTTOM;
@@ -83,10 +84,11 @@ export function findPosition(textW, textH, contW, contH, intensity, direction, a
  * Used by drift to track the source as the player turns.
  */
 export function idealPositionForAngle(relAngle, contW, contH, textW, textH) {
-  const maxX = contW - textW - 20;
-  const maxY = contH - textH - 20;
-  const minX = 20;
-  const minY = 20;
+  const margin = T.PADDING;
+  const maxX = contW - textW - margin;
+  const maxY = contH - textH - margin;
+  const minX = margin;
+  const minY = margin;
 
   const screenX = Math.sin(relAngle);
   const screenY = -Math.cos(relAngle);
