@@ -58,14 +58,97 @@ After fixes: 7 visual events per tick, visual narration appears on screen ("A sh
 
 ---
 
-## What's Next
+## What's Next — Composition Layer (Priority #1)
 
-### Immediate Priorities
-1. **Playtesting / tuning** — Try the game on phone and desktop. Is the visual text frequency right? Are descriptions interesting? Does the spatial positioning feel correct? Tune light intensity, saliency thresholds, descriptor vocabulary based on experience.
+### The Problem
+Stimuli feel repetitive and scattered — random observations arriving independently with no cohesion. It reads like a sensor readout, not an experience. We want it to feel like poetry: concise, evocative, strategically impactful. Maximum impact in minimum words.
 
-2. **IMPLEMENTATION.md is stale** — Still says "Visual Channel: Not implemented" and doesn't mention the light system, optical material properties, or the code cleanup/refactoring done this session (text-stream decomposition, config extraction, shared sensory utils).
+### The Vision: Directed Beats
 
-### Natural Next Steps (in rough priority order)
+Instead of independent fragments appearing randomly, the system composes **beats** — short, curated moments grouped by direction.
+
+**Current (scattered):**
+```
+"A faint drip."          (appears at some position)
+"Something metallic."    (appears elsewhere)
+"Chemical tinge."        (appears elsewhere)
+```
+
+**Goal (composed, poetic):**
+```
+[ahead, large, appears first]
+"Drip on metal. Chemical underneath."
+
+[right, smaller, appears after]
+"Hum. Steady."
+```
+
+Still concise. Still short. But the juxtaposition is intentional — things placed next to each other *because* they create a feeling together.
+
+### Design Decisions
+
+#### 1. Group by direction cluster
+Events within ~30° of each other become one beat. Events in very different directions stay separate beats. Non-directional events (ambient smell, general feelings) become their own "ambient" beat.
+
+#### 2. Rank the clusters
+Each cluster gets a priority score based on its best event — novelty, intensity, change-since-last. The highest-priority cluster is the "lead" for this moment.
+
+#### 3. Compose within each cluster
+The 2-3 events in a cluster get compressed into a short composed fragment. Internal ordering rules:
+- Most novel first, anchor second, subtle last
+- **Spatial word ordering**: the word whose source is more clockwise (right in the world) appears on the right side of the sentence, and vice versa. Left-to-right reading order matches left-to-right in the world. Subtle but feels *correct*.
+
+#### 4. Per-word directional tails (smudges)
+The composed beat renders as one text block positioned at the cluster's centroid direction. But each sub-phrase within the block gets its own tail/smudge pointing at its specific source angle. Two sources 29° apart → two tails fanning out slightly from the same text block. If angles are very close (< 15°), merge into one tail at the average.
+
+This creates a subtle "spread" effect — the text is softly pulled in two slightly different directions, like the words are leaning toward their sources. When the player turns, both tails rotate live (already works), preserving the angular difference.
+
+#### 5. Present with hierarchy
+- **Lead cluster**: appears first, larger text, lingers longer (~8s)
+- **Secondary cluster(s)**: appear 200-400ms later, smaller, shorter lifespan (~5s)
+- **Ambient**: smallest, appears last, fades quickest
+- **Silence is meaningful**: if nothing changed, no new beat. Empty screen *is* the message.
+
+#### 6. State-change driven output
+Most information arrives in response to *changes* — moved, turned, used a sense. Between changes, mostly silence. Not a continuous 2.5s ticker.
+
+### Ordering Within Beats — "Poetic" Rules
+- Lead with the most *novel* thing (what changed since last beat)
+- Follow with the most *persistent* thing (what anchors the scene)
+- End with the most *distant/subtle* thing (what's lurking)
+- If two events share a direction, compress: "Metal ahead. Dripping, same direction."
+- If two events contrast, juxtapose: "Pine. Then rot beneath it."
+- If nothing changed, say almost nothing: "Still." or just silence
+
+### Architecture
+The composition layer sits between the narrative engine's event selection and the text stream. No existing systems need to be replaced:
+
+```
+sensory events → narrative engine (filter/select) → COMPOSITION LAYER (new) → text stream
+```
+
+The composition layer:
+1. Receives the batch of selected events from the narrative engine
+2. Groups by direction cluster (~30° threshold)
+3. Ranks clusters by priority
+4. Composes each cluster into a short text beat with spatial word ordering
+5. Emits beat objects to the text stream with: text, per-word tail angles, priority rank, sizing hints
+
+### Future Enhancements (not for initial build)
+These will make composition better over time but aren't needed to start:
+- **Character mood filtering** — fear narrows attention, calm broadens it
+- **Habituation** — things you've been near for a while fade from output
+- **Novelty detection** — "something new appeared" vs "same stuff as before"
+- **Cross-channel composition** — "The smell follows the sound" when smell and sound come from the same source
+
+---
+
+## Other Next Steps
+
+### Housekeeping
+- **IMPLEMENTATION.md is stale** — Still says "Visual Channel: Not implemented" and doesn't mention the light system, optical material properties, or the code cleanup/refactoring done this session (text-stream decomposition, config extraction, shared sensory utils).
+
+### After Composition Layer
 - **More lights / light variety** — Add dim bulbs to other rooms so vision works throughout. Flickering, colored lights for atmosphere.
 - **Richer visual descriptors** — The current vocabulary is minimal. More varieties per quality, more material-specific descriptions.
 - **Passive visual narration of the light itself** — Currently light entities are skipped by the visual model. Could narrate seeing the light source ("A dim glow overhead.").
